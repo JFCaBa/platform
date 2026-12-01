@@ -11,7 +11,7 @@ from platform_api.board import strip_html, to_board, to_stops, train_position  #
 FIX = Path(__file__).parent / "fixtures"
 NOW = datetime(2026, 11, 16, 14, 34, tzinfo=timezone.utc)
 ATTR = "Data: National Rail"
-KEYS = {"std", "etd", "platform", "destination", "via", "operator", "cancelled", "delayReason", "cancelReason", "serviceId"}
+KEYS = {"std", "etd", "platform", "origin", "destination", "via", "operator", "cancelled", "delayReason", "cancelReason", "serviceId"}
 
 
 def load(name):
@@ -119,6 +119,15 @@ class BoardTest(unittest.TestCase):
     def test_nrcc_links_kept(self):
         self.assertEqual(strip_html('<p>See <a href="https://x.uk/a">here</a></p><p>Next</p>'),
                          "See here (https://x.uk/a)\nNext")
+
+    def test_origin_joined_and_none_when_it_starts_here(self):
+        s = svc(origin=[{"locationName": "Stratford-upon-Avon", "crs": "SAV"}])
+        self.assertEqual(to_board(board_with(s), "KGX", ATTR, NOW)["services"][0]["origin"], "Stratford-upon-Avon")
+        two = svc(origin=[{"locationName": "Bognor Regis", "crs": "BOG"}, {"locationName": "Fratton", "crs": "FTN"}])
+        self.assertEqual(to_board(board_with(two), "KGX", ATTR, NOW)["services"][0]["origin"], "Bognor Regis & Fratton")
+        here = svc(origin=[{"locationName": "London Kings Cross", "crs": "KGX"}])
+        self.assertIsNone(to_board(board_with(here), "KGX", ATTR, NOW)["services"][0]["origin"])
+        self.assertIsNone(to_board(board_with(svc()), "KGX", ATTR, NOW)["services"][0]["origin"])
 
     def test_multiple_destinations_joined(self):
         s = svc(destination=[{"locationName": "Reading"}, {"locationName": "Oxford"}])

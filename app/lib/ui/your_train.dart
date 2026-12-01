@@ -9,8 +9,12 @@ import 'departure_row.dart';
 /// The followed train while another station is on screen: what you'd glance at while waiting,
 /// like a ride-hailing app's "your car" strip. Tap to open its station.
 class YourTrainStrip extends StatelessWidget {
-  const YourTrainStrip({super.key, required this.train, this.departure, this.position, required this.nowUtc, this.onTap});
+  const YourTrainStrip(
+      {super.key, required this.train, this.stationName, this.departure, this.position, required this.nowUtc, this.onTap});
   final FollowedTrain train;
+
+  /// The station it was followed at: the strip only shows while another station is on screen.
+  final String? stationName;
   final Departure? departure;
   final TrainPosition? position;
   final DateTime nowUtc;
@@ -44,7 +48,8 @@ class YourTrainStrip extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Your train', style: muted?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(stationName == null ? 'Your train' : 'Your train · at $stationName',
+                          style: muted?.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                       Text(train.title,
                           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: scheme.onPrimaryContainer),
                           maxLines: 1,

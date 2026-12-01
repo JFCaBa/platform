@@ -193,6 +193,7 @@ class NextTrainCard extends StatelessWidget {
                             ],
                           ),
                         ),
+                      if (d.origin != null) Text('From ${d.origin}', style: muted),
                       if (d.via != null) Text(d.via!, style: muted),
                       if (d.operator != null) Text(d.operator!, style: muted),
                       if (reason != null)
@@ -300,6 +301,7 @@ class DepartureRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(d.destination, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (d.origin != null) Text('From ${d.origin}', style: muted),
                 if (d.via != null) Text(d.via!, style: muted),
                 if (d.operator != null) Text(d.operator!, style: muted),
                 if (reason != null)

@@ -46,8 +46,16 @@ void main() {
     });
     final d = b.services.single;
     expect(b.name, isNull);
-    expect([d.etd, d.platform, d.via, d.operator, d.delayReason, d.cancelReason], everyElement(isNull));
+    expect([d.etd, d.platform, d.origin, d.via, d.operator, d.delayReason, d.cancelReason], everyElement(isNull));
     expect(d.destination, 'Euston');
+  });
+
+  test('origin is read when present', () {
+    final b = Board.fromJson({'crs': 'WDE', 'generatedAt': '2026-12-01T18:00:00Z', 'nrccMessages': [],
+        'attribution': 'x', 'services': [
+          {'std': '18:07', 'origin': 'Stratford-upon-Avon', 'destination': 'Kidderminster', 'cancelled': false},
+        ]});
+    expect(b.services.single.origin, 'Stratford-upon-Avon');
   });
 
   test('serviceId is read when present', () {

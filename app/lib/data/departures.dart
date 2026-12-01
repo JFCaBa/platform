@@ -11,6 +11,7 @@ class Departure {
     required this.std,
     this.etd,
     this.platform,
+    this.origin,
     required this.destination,
     this.via,
     this.operator,
@@ -23,6 +24,9 @@ class Departure {
   final String std;
   final String? etd;
   final String? platform;
+
+  /// Where the train starts ("Stratford-upon-Avon"); null when it starts here or is unknown.
+  final String? origin;
   final String destination;
   final String? via;
   final String? operator;
@@ -37,6 +41,7 @@ class Departure {
         std: j['std'] as String,
         etd: j['etd'] as String?,
         platform: j['platform'] as String?,
+        origin: j['origin'] as String?,
         destination: j['destination'] as String,
         via: j['via'] as String?,
         operator: j['operator'] as String?,

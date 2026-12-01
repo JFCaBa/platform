@@ -67,8 +67,10 @@ def _etd(raw: dict) -> str | None:
     return "Cancelled" if raw.get("isCancelled") else None
 
 
-def _service(raw: dict) -> dict:
+def _service(raw: dict, crs: str) -> dict:
     dests = raw.get("destination") or []
+    # Where the train comes from; none when it starts here (nothing to say).
+    origins = [o["locationName"] for o in raw.get("origin") or [] if o.get("locationName") and o.get("crs") != crs]
     vias: list[str] = []
     for d in dests:
         if d.get("via") and d["via"] not in vias:
@@ -77,6 +79,7 @@ def _service(raw: dict) -> dict:
         "std": raw.get("std"),
         "etd": _etd(raw),
         "platform": raw.get("platform"),
+        "origin": " & ".join(origins) or None,
         "destination": " & ".join(d.get("locationName", "") for d in dests if d.get("locationName")),
         "via": " & ".join(vias) or None,
         "operator": raw.get("operator"),
@@ -106,7 +109,7 @@ def to_board(darwin: dict, crs: str, attribution: str, now: datetime, *, offset:
     messages = [strip_html(m.get("Value", "")) for m in darwin.get("nrccMessages") or []]
     if darwin.get("busServices"):
         messages.insert(0, BUS_NOTICE)
-    services = [_service(s) for s in darwin.get("trainServices") or []]
+    services = [_service(s, crs) for s in darwin.get("trainServices") or []]
     return {
         "crs": crs,
         "name": darwin.get("locationName") or crs,

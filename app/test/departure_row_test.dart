@@ -9,8 +9,8 @@ import 'package:platform_app/ui/departure_row.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
 Departure dep(String std, {String? etd = 'On time', String? platform, bool cancelled = false, String dest = 'Cambridge',
-        String? via, String? delayReason, String? cancelReason}) =>
-    Departure(std: std, etd: etd, platform: platform, destination: dest, via: via, operator: 'Great Northern',
+        String? via, String? origin, String? delayReason, String? cancelReason}) =>
+    Departure(std: std, etd: etd, platform: platform, origin: origin, destination: dest, via: via, operator: 'Great Northern',
         cancelled: cancelled, delayReason: delayReason, cancelReason: cancelReason);
 
 Widget wrap(Widget w) => MaterialApp(home: Scaffold(body: w));
@@ -160,5 +160,15 @@ void main() {
     expect(find.text('Cambridge'), findsOneWidget);
     expect(find.text('via Hitchin'), findsOneWidget);
     expect(find.text('Late crew'), findsOneWidget);
+  });
+
+  testWidgets('where the train comes from, in the row and in the large card', (tester) async {
+    final d = dep('18:07', dest: 'Kidderminster', via: 'via Whitlocks End & Birmingham', origin: 'Stratford-upon-Avon');
+    await tester.pumpWidget(wrap(DepartureRow(d)));
+    expect(find.text('From Stratford-upon-Avon'), findsOneWidget);
+    await tester.pumpWidget(wrap(NextTrainCard(d, nowUtc: DateTime.utc(2026, 7, 1, 17, 0))));
+    expect(find.text('From Stratford-upon-Avon'), findsOneWidget);
+    await tester.pumpWidget(wrap(DepartureRow(dep('18:07'))));
+    expect(find.textContaining('From '), findsNothing); // starts here, or unknown
   });
 }

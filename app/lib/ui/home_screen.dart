@@ -313,6 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.only(top: 4, bottom: 8),
       child: YourTrainStrip(
         train: train,
+        stationName: controller.index?.byCrs(train.crs)?.name,
         departure: t.departure,
         position: t.position,
         nowUtc: controller.now(),

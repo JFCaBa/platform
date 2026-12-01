@@ -624,7 +624,8 @@ void main() {
       await tester.pump();
       final strip = find.byType(YourTrainStrip);
       expect(strip, findsOneWidget);
-      expect(find.descendant(of: strip, matching: find.text('Your train')), findsOneWidget);
+      // it leaves from another station: say which
+      expect(find.descendant(of: strip, matching: find.text('Your train · at Birmingham New Street')), findsOneWidget);
       expect(find.descendant(of: strip, matching: find.text('10:42 to Peterborough')), findsOneWidget);
       expect(find.descendant(of: strip, matching: find.text('28 min')), findsOneWidget); // 10:14 London now
       expect(find.descendant(of: strip, matching: find.text('Plat 2')), findsOneWidget);
