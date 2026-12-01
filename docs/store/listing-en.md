@@ -82,6 +82,15 @@ What's new in 1.4 (Android):
 Your train, live: the "Following" notification now shows the countdown, the platform and where the train is now ("2 stops away").
 In the app, your train stays on top even while you look at another station.
 
+## 1.5.1 (iOS; 1.5.0 never went to the App Store)
+What's new in 1.5:
+
+• Home screen widget: the next trains from your station, without opening the app.
+• See where each train starts: "From Stratford-upon-Avon".
+• Pick any station with the new "Change" button by the station name.
+• Following a train from another station? The strip says which one: "Your train · at Marston Green".
+• An ⓘ button with the app version, the data source and privacy.
+
 ## Privacy
 
 - App Store: Data Not Collected (1.1.0). From 1.2.0: Identifiers → Device ID · Not Linked to You · App Functionality (push token while following).
