@@ -171,3 +171,12 @@ privacidad de las tiendas, conclusión de Claude: **sin cambios**.
 - Play: URL de privacidad cambiada a `/privacy` en App content (el usuario guarda y envía desde Publishing overview).
 - App Store: la URL de privacidad solo se puede cambiar con una versión nueva → cambiarla al preparar la 1.5.0, junto con `privacyUrl` en `app/lib/config.dart` (`https://whatplatform.uk/privacy`). Mientras tanto el enlace de las apps instaladas abre la portada, que enlaza a Privacy.
 - Arreglado en main (sale con la 1.5.0): las páginas de «Show more» caducan a los 10 min (no vuelven trenes de ayer tras una noche en segundo plano), la hora repetida de octubre y `privacyUrl` = `/privacy`. Al preparar la 1.5.0 hay que recompilar (el build 14 no lo lleva) y cambiar la URL de privacidad en App Store Connect.
+
+## 1.5.1 (15) — origin of each train, "Change", "Your train · at" (01-12-2026)
+
+- The 1.5.0 never went to the App Store (the live version is 1.4.0); 1.5.1 carries all of it (widget, About
+  button, privacy URL, page expiry) plus: "From <origin>" on each train (API field `origin`, deployed
+  01-12-2026), a "Change" button instead of the distance, and "Your train · at <station>".
+- iOS: build 15 uploaded; ASC 1.5.1 created with build 15, what's new (listing-en.md), automatic release as
+  before; ASC privacy URL changed to https://whatplatform.uk/privacy (ships with this version).
+  Pending: "Add for Review" (user). Android: AAB not built yet.
