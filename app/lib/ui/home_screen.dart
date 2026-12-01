@@ -192,9 +192,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      if (c.distanceMeters != null)
-                        Text(formatDistance(c.distanceMeters!), style: theme.textTheme.bodyMedium),
-                      const Icon(Icons.expand_more),
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.search, size: 18, color: theme.colorScheme.primary),
+                        const SizedBox(width: 4),
+                        Text('Change', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+                      ]),
                     ],
                   ),
                 ),

@@ -66,12 +66,19 @@ void main() {
   testWidgets('header, rows, attribution and privacy link', (tester) async {
     await pumpHome(tester);
     expect(find.text('London Kings Cross'), findsOneWidget); // from stations.json, not the API name
-    expect(find.textContaining(' m'), findsWidgets); // distance
     expect(plat('9'), findsOneWidget);
     expect(find.text('Exp 10:22'), findsOneWidget);
     expect(find.text('Data: National Rail'), findsOneWidget);
     await tester.tap(find.text('Privacy'));
     expect(opened, [Uri.parse(privacyUrl)]);
+  });
+
+  testWidgets('no distance next to the station; "Change" opens the station search', (tester) async {
+    await pumpHome(tester);
+    expect(find.textContaining(RegExp(r'^\d+ m$|^\d+(\.\d)? km$')), findsNothing);
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use my location'), findsOneWidget);
   });
 
   testWidgets('the About button shows version, data source and privacy without scrolling', (tester) async {
