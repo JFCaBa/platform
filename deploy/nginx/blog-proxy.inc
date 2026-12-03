@@ -40,6 +40,12 @@ proxy_hide_header NEL;
 proxy_hide_header Report-To;
 proxy_hide_header Link;
 proxy_hide_header Vary;
+# Cloudflare's, in front of diyseo.online: not ours (alt-svc would offer HTTP/3, which this nginx
+# does not serve).
+proxy_hide_header Alt-Svc;
+proxy_hide_header CF-Ray;
+proxy_hide_header CF-Cache-Status;
+proxy_hide_header Server-Timing;
 
 add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 add_header X-Content-Type-Options "nosniff" always;

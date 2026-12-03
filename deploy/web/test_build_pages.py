@@ -89,6 +89,11 @@ class BuildTest(unittest.TestCase):
         self.assertIn('href="/stations"', extra)
         self.assertRegex(extra, r"\d+(\.\d)? (m|km)")
 
+    def test_station_pages_and_a_to_z_link_to_the_blog(self):
+        # crawlable without JavaScript: the A–Z footer and the station shell's <noscript>
+        self.assertIn('href="/blog"', (self.out / "stations.html").read_text(encoding="utf-8"))
+        self.assertIn('href="/blog"', self.page("EUS"))
+
     def test_a_to_z_lists_every_station_grouped_by_letter(self):
         p = (self.out / "stations.html").read_text(encoding="utf-8")
         self.assertEqual(sorted(re.findall(r'href="/station/([A-Z]{3})"', p)), sorted(s["crs"] for s in self.st))

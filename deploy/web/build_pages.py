@@ -166,7 +166,7 @@ def a_to_z_page(all_st: list[dict]) -> str:
 <p class="tag">{e(desc)} Pick one for its next trains.</p>
 <nav class="letters">{index}</nav>
 {sections}
-<footer>Data: National Rail · <a href="/privacy">Privacy</a></footer>
+<footer>Data: National Rail · <a href="/blog">Blog</a> · <a href="/privacy">Privacy</a></footer>
 </main>
 </body>
 </html>

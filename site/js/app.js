@@ -89,7 +89,8 @@ function put(...kids) {
 const badge = (small = false) => h('a', { class: small ? 'badge small' : 'badge', href: APP_STORE, rel: 'noopener' },
   h('img', { src: '/app-store-badge.svg', alt: 'Download on the App Store', width: small ? 102 : 132, height: small ? 34 : 44 }));
 
-const footer = (attribution) => h('footer', {}, attribution ?? 'Data: National Rail', ' · ', h('a', { href: '/privacy' }, 'Privacy'));
+const footer = (attribution) => h('footer', {}, attribution ?? 'Data: National Rail', ' · ',
+  h('a', { href: '/blog' }, 'Blog'), ' · ', h('a', { href: '/privacy' }, 'Privacy'));
 
 function link(path, label, cls) {
   return h('a', { href: path, class: cls, onclick: (e) => {
