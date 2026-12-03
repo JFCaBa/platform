@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://whatplatform.uk/sitemap.xml
+Sitemap: https://whatplatform.uk/blog/sitemap.xml
