@@ -88,7 +88,7 @@ class TallyTest(unittest.TestCase):
         [d] = t.drain(ts + 1)
         self.assertEqual(d.visitors, 2)
         self.assertEqual(d.requests, 5)
-        self.assertEqual(d.versions, {"1.5": 3, "1.4": 1, "otro": 1})
+        self.assertEqual(d.versions, {"1.5": 3, "1.4": 1, "script": 1})
         self.assertFalse(d.closed)
 
     def test_browsers_count_as_web_people_bots_do_not(self):
@@ -101,7 +101,41 @@ class TallyTest(unittest.TestCase):
         t.add(hit(ts, ip="4.4.4.4", ua="curl/8"))
         [d] = t.drain(ts + 1)
         self.assertEqual(d.visitors, 1)
-        self.assertEqual(d.versions, {"web": 2, "otro": 3})
+        self.assertEqual(d.versions, {"web": 2, "bot": 1, "script": 2})
+
+    def test_non_people_are_split_by_kind(self):
+        t = Tally()
+        ts = utc(*D, 10)
+        uas = {
+            "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)": "bot",
+            "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)": "bot",
+            "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)": "bot",
+            "Sogou web spider/4.0": "bot",
+            "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)": "bot",
+            "facebookexternalhit/1.1": "preview",
+            "WhatsApp/2.23.20.0 A": "preview",
+            "Mozilla/5.0 (Windows NT 10.0) Chrome/120 Google-PageRenderer (+https://developers.google.com/) preview": "preview",
+            "curl/8.4.0": "script",
+            "Wget/1.21": "script",
+            "python-requests/2.31.0": "script",
+            "Python-urllib/3.12": "script",
+            "Go-http-client/2.0": "script",
+            "node-fetch/1.0": "script",
+            "axios/1.6.0": "script",
+            "okhttp/4.12.0": "script",
+            "Java/17.0.2": "script",
+            "Mozilla/5.0 HeadlessChrome/120": "script",
+            "": "otro",
+            "SomethingElse/1.0": "otro",
+        }
+        for i, ua in enumerate(uas):
+            t.add(hit(ts, ip=f"10.0.0.{i}", ua=ua))
+        [d] = t.drain(ts + 1)
+        self.assertEqual(d.visitors, 0)
+        expected = {}
+        for kind in uas.values():
+            expected[kind] = expected.get(kind, 0) + 1
+        self.assertEqual(d.versions, expected)
 
     def test_hours_and_stations(self):
         t = Tally()

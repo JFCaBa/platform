@@ -4,8 +4,10 @@ nginx sends one UDP line per What Platform request (deploy/nginx/whatplatform.uk
 line's IP and User-Agent are combined, for an instant, with a random key that lives only in
 memory and is replaced when a London day ends: `HMAC(key, ip + ua)` goes into that day's set so
 a person is counted once a day. People are the app (User-Agent `WhatPlatform/…`) and web browsers
-(`Mozilla/…`, version «web») other than bots, crawlers, link previews and headless tools. When the day ends the key and the set are dropped and only the
-day's count remains. The IP, the User-Agent and the hashes never reach disk or a log.
+(`Mozilla/…`, version «web») other than bots, crawlers, link previews and headless tools. The
+other requests count under a fixed kind instead of a version («bot», «preview», «script», «otro»):
+only the kind is kept. When the day ends the key and the set are dropped and only the day's count
+remains. The IP, the User-Agent and the hashes never reach disk or a log.
 """
 from __future__ import annotations
 
@@ -29,7 +31,14 @@ DEPARTURES_RE = re.compile(r"^/departures/([A-Z]{3})(?:/[0-9]{1,3})?$")
 SERVICE_RE = re.compile(r"^/service/[A-Za-z0-9_-]{6,40}$")
 OTHER = "otro"
 WEB = "web"
-NOT_A_PERSON_RE = re.compile(r"bot|crawl|spider|preview|headless", re.IGNORECASE)
+# What is not a person, by kind; the first match wins. The one list that decides who is a person
+# (also for browsers) and, for what is not, its kind. Only the kind is kept, never the User-Agent.
+NOT_A_PERSON_KINDS = (
+    ("bot", re.compile(r"bot|crawl|spider|slurp", re.IGNORECASE)),
+    ("preview", re.compile(r"preview|facebookexternalhit|whatsapp", re.IGNORECASE)),
+    ("script", re.compile(r"^(?:curl|wget|python|go-http-client|node|axios|okhttp|java|libwww|"
+                          r"php|ruby|guzzle|postman|insomnia|httpie)|headless", re.IGNORECASE)),
+)
 
 
 class Hit(NamedTuple):
@@ -92,15 +101,21 @@ def parse_line(packet: bytes) -> Hit | None:
     return None
 
 
+def _non_person_kind(ua: str) -> str | None:
+    return next((kind for kind, rx in NOT_A_PERSON_KINDS if rx.search(ua)), None)
+
+
 def _is_browser(ua: str) -> bool:
-    return ua.startswith("Mozilla/") and not NOT_A_PERSON_RE.search(ua)
+    return ua.startswith("Mozilla/") and _non_person_kind(ua) is None
 
 
 def _version(ua: str) -> str:
     m = VERSION_RE.match(ua)
     if m:
         return m.group(1)
-    return WEB if _is_browser(ua) else OTHER
+    if _is_browser(ua):
+        return WEB
+    return _non_person_kind(ua) or OTHER
 
 
 class _Day:
