@@ -9,6 +9,7 @@ import { mergeServices, contiguousPages, freshPages, trainKey, startIn, endIn, n
 import {
   isCancelled, statusText, isLate, nextTrainIndex, minutesUntilDeparture, waitText, londonMinutesUntil, londonHhmm,
 } from './text.js';
+import { claimGuide } from './claim.js';
 
 const API = apiBase(location.hostname);
 const APP_STORE = 'https://apps.apple.com/gb/app/what-platform/id6835503942';
@@ -422,6 +423,16 @@ function reasonEl(d) {
   return r ? h('div', { class: 'reason' }, r) : null;
 }
 
+// The operator's Delay Repay guide, for a train late or cancelled enough. The row or card opens the
+// stops on click and on Enter/Space: neither may reach it from this link.
+function claimEl(d) {
+  const href = claimGuide(d);
+  if (!href) return null;
+  return h('a', { class: 'claim', href,
+    onclick: (e) => e.stopPropagation(),
+    onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); } }, 'Delay Repay: how to claim →');
+}
+
 function trainCard(d, now) {
   const cancelled = isCancelled(d);
   const mins = minutesUntilDeparture(d, now);
@@ -437,7 +448,7 @@ function trainCard(d, now) {
     platEl(d, true)),
   h('div', { class: waitCls }, headline),
   h('div', { class: 'times' }, d.std, status && statusText(d) !== headline ? [' · ', status] : null),
-  reasonEl(d));
+  reasonEl(d), claimEl(d));
 }
 
 function trainRow(d) {
@@ -447,7 +458,7 @@ function trainRow(d) {
   h('div', { class: 't' }, h('span', {}, d.std), h('small', {}, statusEl(d))),
   h('div', { class: 'd' }, h('div', { class: 'name' }, d.destination),
     d.via ? h('div', { class: 'sub' }, d.via) : null,
-    d.operator ? h('div', { class: 'sub' }, d.operator) : null, reasonEl(d)),
+    d.operator ? h('div', { class: 'sub' }, d.operator) : null, reasonEl(d), claimEl(d)),
   platEl(d, false));
 }
 

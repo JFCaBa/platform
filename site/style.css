@@ -74,6 +74,7 @@ footer a { color: var(--muted); }
 .st-good { color: var(--good); }
 .st-bad { color: var(--bad); font-weight: 600; }
 .reason { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.claim { display: inline-block; padding: 6px 0 2px; font-size: 13px; font-weight: 600; }
 .row { display: flex; gap: 12px; align-items: center; padding: 11px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .row .t { width: 66px; flex: none; font-weight: 700; }
 .row .t small { display: block; font-weight: 500; font-size: 12px; }
